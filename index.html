@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Prefix Drop - Vocabulary & Morphology</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #080d1a;
+            color: #f1f5f9;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .retro-hud {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Grid conveyor background pattern */
+        .arcade-grid {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.9) 2px, transparent 2px),
+                              linear-gradient(90deg, rgba(15, 23, 42, 0.9) 2px, transparent 2px);
+            background-size: 20px 20px;
+            background-color: #030712;
+        }
+        /* Screen shake animation for incorrect answers */
+        @keyframes cabinet-shake {
+            0%, 100% { transform: translate(0, 0); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-6px, -4px); }
+            20%, 40%, 60%, 80% { transform: translate(6px, 4px); }
+        }
+        .shake-active {
+            animation: cabinet-shake 0.4s ease-in-out;
+        }
+        /* Sparkle Particle Styling */
+        .sparkle-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+            transition: transform 0.6s cubic-bezier(0.1, 0.8, 0.3, 1), opacity 0.6s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+    <div class="w-full max-w-md md:max-w-5xl bg-slate-900 rounded-[2.5rem] shadow-2xl border-4 border-slate-800 overflow-hidden flex flex-col md:flex-row min-h-[670px] relative">
+        
+        <!-- LEFT PANEL: SCORE HUD & GRAMMAR CHEATSHEETS -->
+        <div class="w-full md:w-5/12 bg-slate-950 p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r-4 border-slate-800">
+            <div>
+                <!-- App identity header -->
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="bg-indigo-600 text-white p-3 rounded-2xl shadow-lg shadow-indigo-600/20 flex items-center justify-center">
+                        <i class="fa-solid fa-shapes text-xl animate-bounce"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xs font-black uppercase tracking-widest text-indigo-400 retro-hud">PREFIX DROP v1.2</h1>
+                        <p class="text-[10px] text-slate-400">Unit 6 Lesson D Morphology</p>
+                    </div>
+                </div>
+
+                <!-- Session Performance Scoreboard -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800/80 mb-5 relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Words Synthesized</span>
+                        <span id="session-counter" class="text-xs text-indigo-400 font-extrabold retro-hud">0 / 12 sorted</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="player-score" class="text-3xl font-black text-emerald-400 tracking-tight retro-hud">0 XP</span>
+                        <span class="text-[9px] text-slate-500 font-black uppercase tracking-wider">ARCADE RATING</span>
+                    </div>
+                    <!-- Session Progress Bar -->
+                    <div class="w-full bg-slate-800 h-2 mt-3 rounded-full overflow-hidden p-[1px]">
+                        <div id="session-progress" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+
+                <!-- Prefix Structural Guidelines Cheat Sheet -->
+                <div class="space-y-3">
+                    <span class="text-[10px] uppercase font-black text-slate-500 tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap text-indigo-400"></i> Prefix Rules Matrix
+                    </span>
+
+                    <div id="rule-im" class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-200">im- prefix</span>
+                            <span class="text-[9px] bg-slate-850 text-indigo-400 px-1.5 py-0.5 rounded font-black uppercase retro-hud">Before P</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Use before words starting with <strong class="text-indigo-400">p</strong> (e.g., <span class="italic">impolite, impatient, impossible</span>).
+                        </p>
+                    </div>
+
+                    <div id="rule-ir" class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-200">ir- prefix</span>
+                            <span class="text-[9px] bg-slate-850 text-indigo-400 px-1.5 py-0.5 rounded font-black uppercase retro-hud">Before R</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Use before words starting with <strong class="text-indigo-400">r</strong> (e.g., <span class="italic">irresponsible, irrational, irregular</span>).
+                        </p>
+                    </div>
+
+                    <div id="rule-dis" class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-200">dis- prefix</span>
+                            <span class="text-[9px] bg-slate-850 text-indigo-400 px-1.5 py-0.5 rounded font-black uppercase retro-hud">Opposite of</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Used to show opposites or lack of organization (e.g., <span class="italic">disorganized, dishonest, disobedient</span>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speaker controls -->
+            <div class="mt-6 pt-3 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-400">
+                <button onclick="toggleAudioSpeed()" class="hover:text-indigo-400 transition-colors flex items-center gap-1.5 font-bold">
+                    <i class="fa-solid fa-volume-high"></i> Reader Speed: <span id="speed-label">Normal</span>
+                </button>
+                <button onclick="openHelpModal()" class="hover:text-indigo-400 transition-colors font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-circle-question"></i> Help Info
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: CONVEYOR CHUTE ARCADE CABINET -->
+        <div id="arcade-cabinet" class="w-full md:w-7/12 p-4 md:p-6 flex flex-col justify-between bg-slate-900 relative">
+            
+            <!-- Conveyor Scanning Board Viewport -->
+            <div id="conveyor-viewport" class="relative w-full h-[330px] rounded-3xl border-4 border-slate-950 overflow-hidden arcade-grid flex flex-col items-center justify-between">
+                
+                <!-- Scanner Laser beam graphic -->
+                <div class="absolute inset-x-0 top-0 h-[2px] bg-cyan-500 shadow-[0_0_10px_#22d3ee] opacity-30 pointer-events-none z-10"></div>
+                
+                <span class="absolute top-2 left-4 text-[8px] uppercase tracking-widest text-slate-500 font-extrabold tech-hud">Prefix Chute Transit</span>
+                
+                <!-- FALLING ADJECTIVE CARD -->
+                <div id="falling-card" class="absolute cursor-grab active:cursor-grabbing bg-gradient-to-b from-indigo-500 to-indigo-600 p-[2px] rounded-2xl shadow-2xl z-20 transition-transform duration-75 select-none" style="top: 0px; left: 100px; width: 130px; touch-action: none;">
+                    <div class="bg-slate-950 rounded-xl py-3 px-2 flex flex-col items-center justify-center border border-indigo-400/20 text-center">
+                        <span id="falling-word-text" class="text-base font-extrabold text-white tracking-wide">polite</span>
+                        <span class="text-[8px] text-indigo-400 font-black uppercase mt-1 flex items-center gap-1 pointer-events-none">
+                            <i class="fa-solid fa-hand-pointer"></i> Drag or Tap
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Danger Limit Ground Line -->
+                <div class="absolute bottom-1.5 left-4 right-4 h-1 bg-red-900/40 border-t border-red-500/40 flex items-center justify-center pointer-events-none">
+                    <span class="text-[7px] text-red-500/70 font-black tracking-widest uppercase">CONVEYOR EXTACTION ZONE</span>
+                </div>
+            </div>
+
+            <!-- FOUR COLOR-CODED PREFIX TARGET BASKETS (THUMB-SAFE BUTTONS AT BASE) -->
+            <div class="mt-4">
+                <span id="routing-tip" class="text-[10px] uppercase font-black text-slate-500 tracking-wider text-center block mb-3">
+                    Drag card or tap correct basket below to route:
+                </span>
+                
+                <div class="grid grid-cols-4 gap-2 relative" id="basket-grid">
+                    
+                    <!-- BASKET: un- -->
+                    <button id="basket-un" onclick="routeActiveWord('un')" class="bg-slate-950 hover:bg-slate-900/80 border-2 border-amber-500/30 hover:border-amber-500 rounded-2xl py-3.5 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 text-center group cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs font-black group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                            un-
+                        </div>
+                        <span class="text-[8px] font-black uppercase text-amber-400 tracking-widest">un-</span>
+                    </button>
+
+                    <!-- BASKET: dis- -->
+                    <button id="basket-dis" onclick="routeActiveWord('dis')" class="bg-slate-950 hover:bg-slate-900/80 border-2 border-teal-500/30 hover:border-teal-500 rounded-2xl py-3.5 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 text-center group cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center text-xs font-black group-hover:bg-teal-500 group-hover:text-slate-950 transition-colors">
+                            dis-
+                        </div>
+                        <span class="text-[8px] font-black uppercase text-teal-400 tracking-widest">dis-</span>
+                    </button>
+
+                    <!-- BASKET: ir- -->
+                    <button id="basket-ir" onclick="routeActiveWord('ir')" class="bg-slate-950 hover:bg-slate-900/80 border-2 border-pink-500/30 hover:border-pink-500 rounded-2xl py-3.5 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 text-center group cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center text-xs font-black group-hover:bg-pink-500 group-hover:text-slate-950 transition-colors">
+                            ir-
+                        </div>
+                        <span class="text-[8px] font-black uppercase text-pink-400 tracking-widest">ir-</span>
+                    </button>
+
+                    <!-- BASKET: im- -->
+                    <button id="basket-im" onclick="routeActiveWord('im')" class="bg-slate-950 hover:bg-slate-900/80 border-2 border-cyan-500/30 hover:border-cyan-500 rounded-2xl py-3.5 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 text-center group cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xs font-black group-hover:bg-cyan-500 group-hover:text-slate-950 transition-colors">
+                            im-
+                        </div>
+                        <span class="text-[8px] font-black uppercase text-cyan-400 tracking-widest">im-</span>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- AUDIT COMPILE SYSTEMS MESSAGE FEEDBACK -->
+            <div class="w-full bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center min-h-[64px] flex flex-col justify-center mt-4">
+                <span class="text-[8px] uppercase tracking-wider text-indigo-400 font-extrabold block mb-0.5">System Feed Logs</span>
+                <p id="system-audit-log-text" class="text-xs text-slate-400 italic">
+                    Launch root words into correct negative prefix baskets...
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ONBOARDING MODAL -->
+    <div id="tutorial-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-[2.5rem] max-w-sm w-full p-6 shadow-2xl border-4 border-slate-800 text-center">
+            <div class="w-16 h-16 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl border border-indigo-500/20">
+                <i class="fa-solid fa-shapes animate-pulse"></i>
+            </div>
+            <h3 class="font-black text-2xl text-white tracking-wide retro-hud">PREFIX DROP</h3>
+            <p class="text-sm text-slate-400 mt-1 mb-6">
+                Combine falling root words with negative prefixes to reverse their meanings!
+            </p>
+            <div class="space-y-3 text-left text-xs text-slate-300 mb-6 bg-slate-950 p-4 rounded-2xl border border-slate-800 leading-relaxed font-medium">
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-indigo-400 retro-hud">1.</span>
+                    <span>Observe the root word card (e.g., <strong class="text-white">"polite"</strong>) floating down the conveyor chute.</span>
+                </div>
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-indigo-400 retro-hud">2.</span>
+                    <span>Tap or drag it directly into the correct negative prefix basket at the bottom!</span>
+                </div>
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-indigo-400 retro-hud">3.</span>
+                    <span>Watch combined words morph into correct opposites & study how they change!</span>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 px-6 rounded-2xl transition-all shadow-lg shadow-indigo-600/20 retro-hud tracking-wider uppercase">
+                Initialize Shift Chute
+            </button>
+        </div>
+    </div>
+
+    <!-- ARCADE END REPORT ASSESSMENT OVERLAY -->
+    <div id="evaluation-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 rounded-[2.5rem] max-w-md w-full p-6 md:p-8 shadow-2xl border-4 border-slate-800 text-center">
+            <div class="w-20 h-20 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl border border-emerald-500/20 animate-pulse">
+                <i class="fa-solid fa-square-check"></i>
+            </div>
+            <h3 class="font-black text-3xl text-white tracking-tight retro-hud">SHIFT COMPLETED!</h3>
+            <span class="text-xs uppercase tracking-widest font-extrabold text-indigo-400">Chief Morphology Agent</span>
+
+            <p class="text-sm text-slate-400 mt-2 mb-6 leading-relaxed">
+                You successfully sorted and combined negative prefixes to reverse adjectives from the Unit 6 reading!
+            </p>
+
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex justify-around mb-6 text-center">
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 font-medium">Mapped Opposites</span>
+                    <span class="text-2xl font-black text-indigo-400 retro-hud" id="final-completed-val">0 / 0</span>
+                </div>
+                <div class="border-l border-slate-800"></div>
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 font-medium font-bold">Arcade Bonus</span>
+                    <span class="text-2xl font-black text-emerald-400 retro-hud" id="final-xp-score">400 XP</span>
+                </div>
+            </div>
+
+            <button onclick="restartSystemsShift()" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-extrabold py-4 px-6 rounded-2xl transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 retro-hud tracking-widest uppercase">
+                <i class="fa-solid fa-rotate-left"></i> Start Next Chute Shift
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert / System notification status toast -->
+    <div id="system-hud-toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-xs font-bold px-4 py-3.5 rounded-2xl shadow-2xl border-2 border-slate-800 flex items-center gap-2.5 transform translate-y-[-100px] opacity-0 transition-all duration-300 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-exclamation text-indigo-400"></i>
+        <span id="toast-message">Auditing morphological rules...</span>
+    </div>
+
+    <script>
+        // --- ADULT ESOL UNIT 6 LESSON D PREFIXES DATABASE (Workbook pg 76 / 77) ---
+        const PREFIX_DATABASE = [
+            { word: "polite", prefix: "im", prefixedWord: "impolite", sentence: "In Canada, it is impolite to arrive at a dinner party late." },
+            { word: "responsible", prefix: "ir", prefixedWord: "irresponsible", sentence: "Leaving tasks to the last minute is irresponsible." },
+            { word: "common", prefix: "un", prefixedWord: "uncommon", sentence: "In England, punctuality is an unspoken, but not uncommon rule." },
+            { word: "patient", prefix: "im", prefixedWord: "impatient", sentence: "People who are strict about time get impatient when friends are late." },
+            { word: "organized", prefix: "dis", prefixedWord: "disorganized", sentence: "She is not organized; her schedule is completely disorganized." },
+            { word: "usual", prefix: "un", prefixedWord: "unusual", sentence: "In Brazil, it is not unusual for guests to arrive late." },
+            { word: "friendly", prefix: "un", prefixedWord: "unfriendly", sentence: "It is unfriendly to ignore guests when they arrive at a social event." },
+            { word: "lucky", prefix: "un", prefixedWord: "unlucky", sentence: "It is unlucky to miss your scheduled flight to Chicago." },
+            { word: "possible", prefix: "im", prefixedWord: "impossible", sentence: "Completing all history tasks in five minutes is impossible." },
+            { word: "honest", prefix: "dis", prefixedWord: "dishonest", sentence: "It is dishonest to copy someone else's homework answers." },
+            { word: "kind", prefix: "un", prefixedWord: "unkind", sentence: "Making fun of a classmate's mistakes is very unkind." },
+            { word: "rational", prefix: "ir", prefixedWord: "irrational", sentence: "His fear of clocks is completely irrational." }
+        ];
+
+        // --- GAME APPLICATION STATE VARIABLES ---
+        let levelsPool = [...PREFIX_DATABASE];
+        let currentIdx = 0;
+        let successfulSorings = 0;
+        let parsingMistakes = 0;
+        let speakingTempo = 0.95; // Supportive ESOL tempo
+
+        // Physics variables for falling cards
+        let isChutePaused = true;
+        let posY = 0;
+        let posX = 100;
+        let fallSpeed = 0.9; // Spawns slow
+        let conveyorLoop = null;
+
+        // Pointer drag physics variables
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let currentDragX = 0;
+        let currentDragY = 0;
+
+        // --- WEB AUDIO CABINET CHIP SYNTHESIZERS ---
+        const CabinetAudio = {
+            playTick: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.05);
+                } catch(e) {}
+            },
+            playMorphLock: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(400, ctx.currentTime);
+                    osc1.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.2);
+
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(500, ctx.currentTime);
+                    osc2.frequency.exponentialRampToValueAtTime(1000, ctx.currentTime + 0.25);
+
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc1.start();
+                    osc2.start();
+                    osc1.stop(ctx.currentTime + 0.25);
+                    osc2.stop(ctx.currentTime + 0.25);
+                } catch(e) {}
+            },
+            playBuzzerWarning: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(130, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } catch(e) {}
+            }
+        };
+
+        // --- INTERACTIVE LATER POINTER EVENT REGISTRATIONS ---
+        window.addEventListener('load', () => {
+            shuffleDatabase(levelsPool);
+
+            // Register pointer/drag listeners to the falling card
+            const card = document.getElementById('falling-card');
+            card.addEventListener('pointerdown', startCardDrag);
+            card.addEventListener('pointermove', cardDragAction);
+            card.addEventListener('pointerup', endCardDrag);
+            card.addEventListener('pointercancel', endCardDrag);
+
+            if (!localStorage.getItem('esol_prefix_drop_onboarding')) {
+                openHelpModal();
+            } else {
+                closeHelpModal();
+            }
+        });
+
+        // --- PHYSICAL FALL LOOPS ---
+        function startConveyorChute() {
+            clearInterval(conveyorLoop);
+            isChutePaused = false;
+
+            const card = document.getElementById('falling-card');
+            if (!card) return;
+
+            // Align card near center top
+            posY = 10;
+            const container = document.getElementById('conveyor-viewport');
+            if (container) {
+                posX = (container.clientWidth / 2) - 65; // half width of card (130px)
+            }
+            updateCardVisualPosition();
+
+            card.style.opacity = "1";
+            card.className = "absolute cursor-grab active:cursor-grabbing bg-gradient-to-b from-indigo-500 to-indigo-600 p-[2px] rounded-2xl shadow-2xl z-20 transition-transform duration-75 select-none";
+
+            // Conveyor fall tick rate
+            conveyorLoop = setInterval(() => {
+                if (isChutePaused || isDragging) return;
+
+                posY += fallSpeed;
+                updateCardVisualPosition();
+
+                // If card falls into critical extraction zone, recycle
+                if (posY >= 240) {
+                    clearInterval(conveyorLoop);
+                    handleConveyorExceededFailure();
+                }
+            }, 30);
+        }
+
+        function updateCardVisualPosition() {
+            const card = document.getElementById('falling-card');
+            if (card) {
+                card.style.top = `${posY}px`;
+                card.style.left = `${posX}px`;
+            }
+        }
+
+        function handleConveyorExceededFailure() {
+            isChutePaused = true;
+            parsingMistakes++;
+            CabinetAudio.playBuzzerWarning();
+
+            const data = levelsPool[currentIdx];
+            triggerGuidelinesCue(data.prefix);
+
+            // Screen shake cabinet
+            const cabinet = document.getElementById('arcade-cabinet');
+            if (cabinet) cabinet.classList.add('shake-active');
+
+            showToast("Transit Exceeded! Card recycled.", "fa-clock");
+
+            const card = document.getElementById('falling-card');
+            if (card) {
+                card.style.opacity = "0";
+            }
+
+            setTimeout(() => {
+                if (cabinet) cabinet.classList.remove('shake-active');
+                // Restart level
+                isChutePaused = false;
+                startConveyorChute();
+            }, 1200);
+        }
+
+        function spawnConveyorLevel() {
+            if (currentIdx >= levelsPool.length) {
+                concludeSystemsShift();
+                return;
+            }
+
+            const data = levelsPool[currentIdx];
+            document.getElementById('falling-word-text').innerText = data.word;
+
+            // Reset logs
+            document.getElementById('system-audit-log-text').innerHTML = `
+                <span class="text-slate-500 italic">Distribute PKG-${data.word.toUpperCase()} into correct prefix basket...</span>
+            `;
+
+            // Reset rules highlights
+            resetRuleHighlights();
+
+            // Set dynamic slightly increasing speed
+            fallSpeed = 0.9 + (successfulSorings * 0.15);
+
+            startConveyorChute();
+        }
+
+        // --- POINTER EVENT BINDINGS FOR DRAGGING AND FLICKING ---
+        function startCardDrag(e) {
+            if (isChutePaused) return;
+            isDragging = true;
+            e.target.setPointerCapture(e.pointerId);
+
+            startX = e.clientX;
+            startY = e.clientY;
+            
+            // Capture initial coordinates
+            currentDragX = posX;
+            currentDragY = posY;
+
+            CabinetAudio.playTick();
+        }
+
+        function cardDragAction(e) {
+            if (!isDragging) return;
+
+            const deltaX = e.clientX - startX;
+            const deltaY = e.clientY - startY;
+
+            posX = currentDragX + deltaX;
+            posY = currentDragY + deltaY;
+
+            // Boundary constraints checking inside conveyor viewport
+            const container = document.getElementById('conveyor-viewport');
+            if (container) {
+                if (posX < 0) posX = 0;
+                if (posX > container.clientWidth - 130) posX = container.clientWidth - 130;
+                if (posY < 0) posY = 0;
+                if (posY > 300) posY = 300;
+            }
+
+            updateCardVisualPosition();
+        }
+
+        function endCardDrag(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            e.target.releasePointerCapture(e.pointerId);
+
+            // Check if dropped card is positioned over any basket zone
+            const data = levelsPool[currentIdx];
+            const basketChoice = identifyOverlapBasket();
+
+            if (basketChoice) {
+                routeActiveWord(basketChoice);
+            } else {
+                // Snap card back to central falling flow
+                posY = currentDragY; // keep vertical drop progress
+                const container = document.getElementById('conveyor-viewport');
+                if (container) {
+                    posX = (container.clientWidth / 2) - 65;
+                }
+                updateCardVisualPosition();
+                showToast("Launch directly into the glowing prefix baskets!", "fa-fingerprint");
+            }
+        }
+
+        function identifyOverlapBasket() {
+            // Get coordinates of baskets grid relative to chute
+            const grid = document.getElementById('basket-grid');
+            if (!grid) return null;
+
+            // Simplified mobile overlap checks: we divide horizontally into 4 zones based on posX
+            const container = document.getElementById('conveyor-viewport');
+            if (!container) return null;
+
+            const width = container.clientWidth;
+            const cardCenter = posX + 65;
+
+            // Check if vertical fall progress is low enough to reach basket grids
+            if (posY >= 180) {
+                if (cardCenter <= width * 0.25) return "un";
+                if (cardCenter <= width * 0.5) return "dis";
+                if (cardCenter <= width * 0.75) return "ir";
+                return "im";
+            }
+            return null;
+        }
+
+        // --- SUBMIT ROUTING LOGIC (TAP-TO-ROUTE & DRAG TRIGGERS) ---
+        function routeActiveWord(prefixChoice) {
+            if (isChutePaused) return;
+
+            const data = levelsPool[currentIdx];
+            const card = document.getElementById('falling-card');
+
+            if (prefixChoice === data.prefix) {
+                // CORRECT!
+                isChutePaused = true;
+                clearInterval(conveyorLoop);
+
+                // Morph word text visual instantly
+                document.getElementById('falling-word-text').innerText = data.prefixedWord.toUpperCase();
+                card.className = "absolute bg-emerald-500 p-[2px] rounded-2xl shadow-2xl z-20 select-none scale-[1.03] transition-all";
+
+                // Audio and Visual triggers
+                CabinetAudio.playMorphLock();
+                pronounceCombinedWord(data.prefixedWord);
+
+                // CSS Sparkle Explosion over the basket button
+                const basketNode = document.getElementById(`basket-${prefixChoice}`);
+                if (basketNode) {
+                    spawnSparkleExplosion(basketNode);
+                }
+
+                // Systems Audit Log feedback updates
+                const boldStatement = data.sentence.replace(data.prefixedWord, `<strong class="text-indigo-400 font-extrabold underline">${data.prefixedWord}</strong>`);
+                document.getElementById('system-audit-log-text').innerHTML = `
+                    <span class="text-emerald-400 font-bold block text-[10px] tracking-wider mb-0.5">Verification Clearance Logged:</span>
+                    "${boldStatement}"
+                `;
+
+                // Slide card down scoring transition
+                setTimeout(() => {
+                    card.style.transform = "scale(0.3) translateY(140px)";
+                    card.style.opacity = "0";
+
+                    setTimeout(() => {
+                        successfulSorings++;
+                        currentIdx++;
+
+                        updateDashboardHUD();
+                        spawnConveyorLevel();
+                    }, 400);
+
+                }, 2200);
+
+            } else {
+                // INCORRECT!
+                isChutePaused = true;
+                parsingMistakes++;
+                CabinetAudio.playBuzzerWarning();
+
+                // Highlight correct guidelines card to scaffold learning
+                triggerGuidelinesCue(data.prefix);
+
+                // Shake Cabinet
+                const cabinet = document.getElementById('arcade-cabinet');
+                if (cabinet) cabinet.classList.add('shake-active');
+
+                showToast("Conflict Alert! Read the prefix guidelines.", "fa-circle-exclamation");
+
+                // Bounce card back to middle drop flow
+                setTimeout(() => {
+                    if (cabinet) cabinet.classList.remove('shake-active');
+                    isChutePaused = false;
+                }, 1000);
+            }
+        }
+
+        // --- CSS SPARKLES EXPLOSION GENERATOR ---
+        function spawnSparkleExplosion(targetElement) {
+            const rect = targetElement.getBoundingClientRect();
+            const bodyRect = document.body.getBoundingClientRect();
+            
+            const originX = rect.left - bodyRect.left + (rect.width / 2);
+            const originY = rect.top - bodyRect.top + (rect.height / 2);
+
+            const colors = ["#10b981", "#34d399", "#6ee7b7", "#059669", "#fbbf24"];
+
+            for (let i = 0; i < 15; i++) {
+                const dot = document.createElement('div');
+                dot.className = "sparkle-dot";
+                dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                dot.style.left = `${originX}px`;
+                dot.style.top = `${originY}px`;
+
+                document.body.appendChild(dot);
+
+                // Math vector targets
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 40 + Math.random() * 80;
+                const destX = Math.cos(angle) * distance;
+                const destY = Math.sin(angle) * distance;
+
+                // Force layout calculation to trigger transition
+                void dot.offsetWidth;
+
+                dot.style.transform = `translate(${destX}px, ${destY}px) scale(0)`;
+                dot.style.opacity = "0";
+
+                // Self clean up
+                setTimeout(() => {
+                    dot.remove();
+                }, 700);
+            }
+        }
+
+        // --- RULE GUIDELINE GLOW TRIGGERS ---
+        function triggerGuidelinesCue(prefix) {
+            resetRuleHighlights();
+            let el = null;
+
+            if (prefix === 'im') el = document.getElementById('rule-im');
+            else if (prefix === 'ir') el = document.getElementById('rule-ir');
+            else if (prefix === 'dis') el = document.getElementById('rule-dis');
+
+            if (el) {
+                el.className = "bg-indigo-950 p-3 rounded-xl border-2 border-indigo-500 shadow-lg shadow-indigo-500/20 transition-all scale-[1.03]";
+            }
+        }
+
+        function resetRuleHighlights() {
+            const rules = ['im', 'ir', 'dis'];
+            rules.forEach(r => {
+                const node = document.getElementById(`rule-${r}`);
+                if (node) {
+                    node.className = "bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all";
+                }
+            });
+        }
+
+        // --- SCORE & HUD UPDATES ---
+        function updateDashboardHUD() {
+            const counter = document.getElementById('session-counter');
+            if (counter) {
+                counter.innerText = `${successfulSorings} / ${levelsPool.length} sorted`;
+            }
+            const progressPercent = (successfulSorings / levelsPool.length) * 100;
+            const progressNode = document.getElementById('session-progress');
+            if (progressNode) {
+                progressNode.style.width = `${progressPercent}%`;
+            }
+
+            const pointsNode = document.getElementById('player-score');
+            if (pointsNode) {
+                pointsNode.innerText = `${successfulSorings * 100} XP`;
+            }
+        }
+
+        function concludeSystemsShift() {
+            isChutePaused = true;
+            clearInterval(conveyorLoop);
+
+            const finalCompletedVal = document.getElementById('final-completed-val');
+            if (finalCompletedVal) {
+                finalCompletedVal.innerText = `${successfulSorings} / ${levelsPool.length}`;
+            }
+            const finalXpScore = document.getElementById('final-xp-score');
+            if (finalXpScore) {
+                finalXpScore.innerText = `${successfulSorings * 100} XP`;
+            }
+
+            const modal = document.getElementById('evaluation-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        // --- ORAL MODEL VOICE SYNTHESIS ---
+        function pronounceCombinedWord(word) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US';
+            utterance.rate = speakingTempo;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleAudioSpeed() {
+            const label = document.getElementById('speed-label');
+            if (label) {
+                if (speakingTempo === 0.95) {
+                    speakingTempo = 0.7;
+                    label.innerText = "Slow 🐢";
+                    showToast("System speaker speed set to Slow", "fa-sliders");
+                } else {
+                    speakingTempo = 0.95;
+                    label.innerText = "Normal";
+                    showToast("System speaker speed set to Normal", "fa-sliders");
+                }
+            }
+        }
+
+        // --- UTILITY TOAST POPUPS ---
+        function showToast(message, icon) {
+            const toast = document.getElementById('system-hud-toast');
+            const msgNode = document.getElementById('toast-message');
+            const iconNode = document.getElementById('toast-icon');
+
+            if (toast && msgNode && iconNode) {
+                msgNode.innerText = message;
+                iconNode.className = `fa-solid ${icon} text-indigo-400 text-sm`;
+
+                toast.style.transform = "translateY(0px)";
+                toast.style.opacity = "1";
+
+                setTimeout(() => {
+                    toast.style.transform = "translateY(-100px)";
+                    toast.style.opacity = "0";
+                }, 2500);
+            }
+        }
+
+        function shuffleDatabase(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function restartSystemsShift() {
+            const modal = document.getElementById('evaluation-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            currentIdx = 0;
+            successfulSorings = 0;
+            parsingMistakes = 0;
+
+            shuffleDatabase(levelsPool);
+            updateDashboardHUD();
+            spawnConveyorLevel();
+        }
+
+        function openHelpModal() {
+            const modal = document.getElementById('tutorial-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        // --- ONBOARDING ACTIONS ---
+        function closeHelpModal() {
+            localStorage.setItem('esol_prefix_drop_onboarding', 'completed');
+            const modal = document.getElementById('tutorial-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            restartSystemsShift();
+        }
+    </script>
+</body>
+</html>
